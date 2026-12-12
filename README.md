@@ -2,12 +2,31 @@
 
 Mohamad Fakhouri, Davide Mazzali, Antonino Emanuele Scurria · CS-439 Optimization for Machine Learning, EPFL, spring 2023 · [Report (PDF)](fakhouri_mazzali_scurria.pdf)
 
-Variance-reduced methods such as SVRG and SAGA add a zero-mean correction to each SGD step, so that steps stay closer to the full gradient. They work well on convex problems, but earlier work found that SVRG does not help in deep learning. We test this further on MNIST:
+Variance-reduced methods such as SVRG and SAGA add a zero-mean correction to each SGD step, so that steps stay closer to the full gradient. They work well on convex problems, but earlier work found that SVRG does not help in deep learning. We test this further on MNIST with a LeNet-5 network (learning rate 0.01, 3,000 steps, 5 runs per setting):
 
 - **Batch size:** we measure how batch size changes the variance reduction of SVRG.
 - **C-SAGA (Clustered SAGA):** we propose a SAGA variant that keeps snapshots for clusters of samples. It takes finer snapshots than SVRG without SAGA's memory cost of one stored gradient per sample.
 
 **Findings.** Both methods reduce variance mostly in the first ~500 steps, when the loss falls fastest, and then give almost no gain over SGD for more compute and memory. Finer snapshots do not help: C-SAGA is slightly worse than SVRG on average. This suggests running variance reduction early in training and then switching to plain SGD.
+
+# Results
+
+**SVRG and batch size.** For every batch size, SVRG reduces the variance of the step mostly in the first ~500 steps. After that its variance is about the same as SGD's (report, Fig. 3).
+
+![Ratio of SVRG variance to SGD variance for batch sizes 1, 16, 64 and 128](figures/svrg_variance_by_batch_size.png)
+
+**C-SAGA against SVRG.** With batch size 1, C-SAGA (10 clusters) reduces the variance a little more than SVRG early in training, but less on average, and its training loss is higher (report, Fig. 5).
+
+![Ratio of C-SAGA and SVRG variance to SGD variance, batch size 1](figures/csaga_vs_svrg_variance.png)
+
+Average ratios to SGD over training, batch size 1 (report, Section III-B):
+
+| Method | Training loss / SGD | Variance / SGD |
+|---|---|---|
+| SVRG | 0.978 | 0.968 |
+| C-SAGA | 1.110 | 0.978 |
+
+Values below 1 are better than SGD.
 
 # Environment Setup
 
