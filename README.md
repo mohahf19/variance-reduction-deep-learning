@@ -1,6 +1,13 @@
-# OptML-2023
+# Variance Reduction in Deep Learning with Batches and Fine-Grained Snapshots
 
-Implementation of the OptML Project in Spring 2023 @ EPFL
+Mohamad Fakhouri, Davide Mazzali, Antonino Emanuele Scurria · CS-439 Optimization for Machine Learning, EPFL, spring 2023 · [Report (PDF)](fakhouri_mazzali_scurria.pdf)
+
+Variance-reduced methods such as SVRG and SAGA add a zero-mean correction to each SGD step, so that steps stay closer to the full gradient. They work well on convex problems, but earlier work found that SVRG does not help in deep learning. We test this further on MNIST:
+
+- **Batch size:** we measure how batch size changes the variance reduction of SVRG.
+- **C-SAGA (Clustered SAGA):** we propose a SAGA variant that keeps snapshots for clusters of samples. It takes finer snapshots than SVRG without SAGA's memory cost of one stored gradient per sample.
+
+**Findings.** Both methods reduce variance mostly in the first ~500 steps, when the loss falls fastest, and then give almost no gain over SGD for more compute and memory. Finer snapshots do not help: C-SAGA is slightly worse than SVRG on average. This suggests running variance reduction early in training and then switching to plain SGD.
 
 # Environment Setup
 
